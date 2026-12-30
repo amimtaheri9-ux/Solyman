@@ -25,11 +25,15 @@ jobs:
 
       - name: Run data collector
         run: python collector.py
-
+      - name: Audit collected data
+        run: python audit_catalog.py
       - name: Save collected catalog
         uses: actions/upload-artifact@v4
         with:
-          name: animind-research-catalog
-          path: data/catalog.json
-          if-no-files-found: error
+            name: animind-research-catalog
+            path: |
+              data/catalog.json
+              data/audit_report.json
+            if-no-files-found: error
+            retention-days: 30: error
           retention-days: 30
