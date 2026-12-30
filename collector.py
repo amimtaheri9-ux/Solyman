@@ -3,14 +3,21 @@ name: ANIMIND Autonomous Data Collector
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * *"
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     steps:
-      - name: Checkout project
+      - name: Get project files
         uses: actions/checkout@v4
 
       - name: Setup Python
@@ -18,16 +25,18 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Collect cat data
+      - name: Run data collector
         run: python collector.py
 
-      - name: Audit catalog
+      - name: Audit collected data
         run: python audit_catalog.py
 
-      - name: Upload research files
+      - name: Save collected catalog and report
         uses: actions/upload-artifact@v4
         with:
           name: animind-research-catalog
-          path: data/
-          if-no-files-found: warn
+          path: |
+            data/catalog.json
+            data/audit_report.json
+          if-no-files-found: error
           retention-days: 30
